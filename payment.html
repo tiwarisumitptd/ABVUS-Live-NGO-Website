@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title data-i18n="pay.pageTitle">Payment - Adivasi & Baiga</title>
+  <link rel="shortcut icon" href="./content/abvus logo.png" type="image/x-icon">
+  <!-- Bootstrap (optional) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./css/payment.css">
+</head>
+<body>
+
+  <!-- topbar -->
+  <header class="topbar">
+    <div class="brand"><a href="index.html"><img src="./content/merge logo.png" alt="Logo"></a></div>
+    <div style="flex:1"></div>
+    <div class="muted small" data-i18n="pay.header">Secure payment — upload screenshot after transfer</div>
+  </header>
+
+  <main class="wrap" role="main">
+    <div class="card-like" role="region" aria-labelledby="pay-heading">
+
+      <!-- LEFT: Form -->
+      <div class="left">
+        <h1 id="pay-heading" data-i18n="pay.title">Make a Payment</h1>
+        <p class="lead" data-i18n="pay.instructions">Scan the QR code, complete the transfer from your UPI/Bank app, then upload the payment screenshot below.</p>
+
+        <form id="payForm" novalidate>
+          <div class="form-row">
+            <label for="payerName" data-i18n="pay.nameLabel">Name</label>
+            <input id="payerName" name="name" type="text" placeholder="" data-i18n-placeholder="pay.namePlaceholder" required>
+          </div>
+
+          <div class="form-row">
+            <label for="amount" data-i18n="pay.amountLabel">Amount (INR)</label>
+            <input id="amount" name="amount" type="number" min="1" step="0.01" placeholder="1000.00" required>
+            <div class="muted" data-i18n="pay.amountNote">Enter the amount you transferred. Numbers only.</div>
+          </div>
+          <div class="form-row">
+  <label for="txnId">Transaction ID / UTR</label>
+  <input id="txnId" name="txnId" type="text" placeholder="Enter UPI / Bank Transaction ID" required>
+  <div class="muted">UPI / Bank app se mila Transaction ID (UTR)</div>
+</div>
+
+
+          <div class="form-row">
+            <label data-i18n="pay.screenshotLabel">Upload payment screenshot</label>
+
+            <!-- Drag & Drop area -->
+            <div id="dropzone" class="dropzone" tabindex="0" aria-label="Upload screenshot">
+              <div class="dz-left">
+                <div class="dz-icon" aria-hidden="true">
+                  <!-- simple camera icon -->
+                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a4 4 0 100 8 4 4 0 000-8z" /><path d="M21 7h-3.586l-1.707-1.707A.997.997 0 0015.586 5H8.414c-.265 0-.52.105-.707.293L6 7H3c-1.103 0-2 .897-2 2v8c0 1.103.897 2 2 2h18c1.103 0 2-.897 2-2V9c0-1.103-.897-2-2-2z"/></svg>
+                </div>
+                <div class="dz-text">
+                  <div data-i18n="pay.dropTitle">Drag & drop screenshot here</div>
+                  <div class="dz-note" data-i18n="pay.dropNote">or click to choose an image (JPG/PNG, max 5MB)</div>
+                </div>
+              </div>
+
+              <div class="dz-actions">
+                <input id="fileInput" type="file" accept="image/*" style="display:none" aria-hidden="true">
+                <button type="button" id="chooseBtn">Choose file</button>
+                <button type="button" id="clearBtn" style="display:none">Clear</button>
+              </div>
+            </div>
+
+            <div id="preview" class="preview" aria-live="polite" style="margin-top:10px"></div>
+            <div id="uploadErr" class="muted" style="color:var(--danger); display:none; margin-top:8px;"></div>
+          </div>
+
+          <div class="actions">
+            <div class="status muted" id="statusText" aria-live="polite"></div>
+            <div>
+              <button type="submit" class="btn-primary" id="submitBtn" data-i18n="pay.submit">Submit</button>
+            </div>
+          </div>
+
+          <div id="resultMsg" style="margin-top:12px; display:none;"></div>
+        </form>
+      </div>
+
+      <!-- RIGHT: QR -->
+      <aside class="qr-box" aria-label="QR payment">
+        <div class="title" data-i18n="pay.qrCaption">Scan this QR to pay</div>
+        <img id="qrImg" class="qr-img" src="./content/qr.jpg" alt="Payment QR">
+        <div class="qr-sub" data-i18n="pay.qrNote">UPI / Bank transfer</div>
+        <div class="qr-name" data-i18n="pay.payee">Aadiwasi Avam Baiga Vikas Utthan Samiti</div>
+      </aside>
+<div class="qr-sub"><strong>Bank Details</strong></div>
+<div class="qr-name">
+  Account Name: Aadiwasi Avam Baiga Vikas Utthan Samiti<br>
+  Bank Name: HDFC Bank<br>
+  Account No: 50200106951282<br>
+  IFSC Code: HDFC0002713<br>
+  Branch: Dindori, MP
+</div>
+
+    </div>
+  </main>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+   function generatePDFReceipt(data){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  doc.setFontSize(16);
+  doc.text("PAYMENT RECEIPT", 105, 20, { align: "center" });
+
+  doc.setFontSize(11);
+  doc.text("Aadiwasi Avam Baiga Vikas Utthan Samiti", 105, 30, { align: "center" });
+  doc.text("Dindori, Madhya Pradesh", 105, 36, { align: "center" });
+
+  doc.line(20, 42, 190, 42);
+
+  let y = 55;
+  doc.text(`Name: ${data.name}`, 20, y); y += 8;
+  doc.text(`Amount Paid: ₹ ${data.amount}`, 20, y); y += 8;
+  doc.text(`Transaction ID (UTR): ${data.txnId}`, 20, y); y += 8;
+  doc.text(`Date & Time: ${data.date}`, 20, y); y += 8;
+
+  doc.line(20, y+4, 190, y+4);
+  y += 15;
+
+  doc.text("Bank Details:", 20, y); y += 8;
+  doc.text("Account Name: Aadiwasi Avam Baiga Vikas Utthan Samiti", 20, y); y += 7;
+  doc.text("Bank Name: HDFC Bank", 20, y); y += 7;
+  doc.text("Account No: XXXXXXXXXXXX", 20, y); y += 7;
+  doc.text("IFSC Code: HDFC000XXXX", 20, y); y += 7;
+  doc.text("Branch: Dindori, MP", 20, y);
+
+  y += 15;
+  doc.text("This is a system generated receipt.", 105, y, { align: "center" });
+
+  doc.save(`ABVUS_Receipt_${Date.now()}.pdf`);
+}
+
+(function(){
+  const maxSize = 5 * 1024 * 1024; // 5MB
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const chooseBtn = document.getElementById('chooseBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const preview = document.getElementById('preview');
+  const uploadErr = document.getElementById('uploadErr');
+  const payForm = document.getElementById('payForm');
+  const statusText = document.getElementById('statusText');
+  const resultMsg = document.getElementById('resultMsg');
+  let selectedFile = null;
+
+  // helpers
+  const showError = (txt) => {
+    uploadErr.style.display = 'block';
+    uploadErr.textContent = txt;
+  };
+  const clearError = () => { uploadErr.style.display='none'; uploadErr.textContent=''; };
+
+  function renderPreview(file){
+    preview.innerHTML = '';
+    const img = document.createElement('img');
+    img.className = 'thumb';
+    img.alt = file.name;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.innerHTML = `<div style="font-weight:700">${file.name}</div><div style="color:var(--muted);font-size:13px">${(file.size/1024/1024).toFixed(2)} MB</div>`;
+    // read
+    const reader = new FileReader();
+    reader.onload = e => { img.src = e.target.result; };
+    reader.readAsDataURL(file);
+    preview.appendChild(img);
+    preview.appendChild(meta);
+    // remove button
+    const rem = document.createElement('button');
+    rem.type = 'button';
+    rem.className = 'remove-btn';
+    rem.textContent = 'Remove';
+    rem.onclick = () => { selectedFile = null; fileInput.value=''; preview.innerHTML=''; clearBtn.style.display='none'; clearError(); statusText.textContent=''; };
+    preview.appendChild(rem);
+  }
+
+  // drop handlers
+  ['dragenter','dragover'].forEach(ev => {
+    dropzone.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); dropzone.style.borderColor = 'rgba(107,147,214,0.8)'; });
+  });
+  ['dragleave','drop'].forEach(ev => {
+    dropzone.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); dropzone.style.borderColor = ''; });
+  });
+
+  dropzone.addEventListener('drop', function(e){
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    handleFileSelection(f);
+  });
+
+  // choose button
+  chooseBtn.addEventListener('click', ()=> fileInput.click());
+  fileInput.addEventListener('change', (e)=> handleFileSelection(e.target.files && e.target.files[0]));
+
+  // keyboard accessibility: press Enter on dropzone opens file chooser
+  dropzone.addEventListener('keydown', (e)=> { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+
+  function handleFileSelection(file){
+    clearError();
+    if(!file){ return; }
+    if(!file.type.startsWith('image/')) { showError('Only image files allowed (jpg/png).'); return; }
+    if(file.size > maxSize){ showError('File too large — max 5MB.'); return; }
+    selectedFile = file;
+    renderPreview(file);
+    clearBtn.style.display = 'inline-block';
+    statusText.textContent = `Selected: ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`;
+  }
+
+  // clear button (also handle remove)
+  clearBtn.addEventListener('click', function(){ selectedFile = null; fileInput.value=''; preview.innerHTML=''; clearBtn.style.display='none'; statusText.textContent=''; });
+
+  // submit
+
+  payForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    clearError();
+    resultMsg.style.display='none';
+    resultMsg.innerHTML='';
+
+    const name = payForm.name.value.trim();
+    const amount = payForm.amount.value.trim();
+    const txnId = payForm.txnId.value.trim();
+   
+
+
+    if(!name){ showTemporary('Please enter your name', true); return; }
+    if(!amount || isNaN(amount) || Number(amount) <= 0){ showTemporary('Enter a valid amount', true); return; }
+    if(!selectedFile){ showTemporary('Please upload the payment screenshot', true); return; }
+    if(!txnId){
+  showTemporary('Please enter Transaction ID / UTR', true);
+  return;
+}
+
+simulateUpload(selectedFile).then(() => {
+
+  generatePDFReceipt({
+    name: name,
+    amount: Number(amount).toFixed(2),
+    txnId: txnId,
+    date: new Date().toLocaleString()
+  });
+
+  resultMsg.style.display = 'block';
+  resultMsg.className = 'alert-success';
+  resultMsg.textContent = 'Payment submitted successfully. PDF receipt downloaded.';
+
+  payForm.reset();
+  selectedFile = null;
+  preview.innerHTML = '';
+  clearBtn.style.display = 'none';
+
+}).catch(() => {
+  showTemporary('Unexpected error occurred', true);
+});
+
+    // simulate upload/progress
+    statusText.textContent = 'Uploading screenshot...';
+    simulateUpload(selectedFile).then(uploadResult => {
+      // success
+      statusText.textContent = '';
+      resultMsg.style.display='block';
+      resultMsg.className = 'alert-success';
+      const txnId = payForm.txnId.value.trim();
+
+generatePDFReceipt({
+  name: name,
+  amount: Number(amount).toFixed(2),
+  txnId: txnId,
+  date: new Date().toLocaleString()
+});
+
+      // show receipt-like info and download link
+      const receipt = {
+        name: name,
+        amount: Number(amount).toFixed(2),
+        fileName: selectedFile.name,
+        uploadedAt: new Date().toISOString()
+      };
+      // const blob = new Blob([JSON.stringify(receipt, null, 2)], {type:'application/json'});
+      // const url = URL.createObjectURL(blob);
+      // resultMsg.innerHTML = `<strong>Payment recorded.</strong> You can download a local receipt.`;
+      // const a = document.createElement('a');
+      // a.href = url; a.download = `payment-receipt-${Date.now()}.json`;
+      // a.textContent = 'Download receipt';
+      // a.className = 'btn'; a.style.marginLeft='10px'; a.style.border='1px solid #ddd'; a.style.padding='6px 8px'; a.style.borderRadius='8px';
+      // resultMsg.appendChild(a);
+
+      // reset form
+      payForm.reset();
+      selectedFile = null;
+      preview.innerHTML = '';
+      clearBtn.style.display='none';
+    }).catch(err => {
+      showTemporary('Upload failed. Try again.', true);
+    });
+  });
+
+  function showTemporary(msgText, isError){
+    resultMsg.style.display='block';
+    resultMsg.className = isError ? 'alert-error' : 'alert-success';
+    resultMsg.textContent = msgText;
+    setTimeout(()=> { resultMsg.style.display='none'; }, 5000);
+  }
+
+  // simulate upload (returns promise)
+ function simulateUpload(file){
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({ ok: true });
+    }, 500);
+  });
+}
+
+
+  // apply translations if translations object present
+  function applyLang(){
+    let lang = localStorage.getItem('site-language') || 'en';
+    if(window.translations && translations[lang]){
+      document.querySelectorAll('[data-i18n]').forEach(el=>{
+        const key = el.dataset.i18n;
+        if(translations[lang][key]) el.innerHTML = translations[lang][key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+        const key = el.dataset.i18nPlaceholder;
+        if(translations[lang][key]) el.placeholder = translations[lang][key];
+      });
+    }
+  }
+  applyLang();
+
+})();
+</script>
+
+
+</body>
+</html>

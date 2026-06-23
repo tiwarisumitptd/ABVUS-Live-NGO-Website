@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Contact & Map — Developers</title>
+  <link rel="shortcut icon" href="./content/abvus logo.png" type="image/x-icon">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/contact.css">
+</head>
+<body>
+  <div class="page-card">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h3 class="mb-0">Organization Locaion & Contact Developers</h3>
+    
+      <small class="text-muted"> <a href="/index.html">Back TO Home</a></small>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="map-wrap map-container mb-2">
+          <!-- OpenStreetMap embed - change lat,lon and zoom as needed -->
+          <iframe width="425" height="350" src="https://www.openstreetmap.org/export/embed.html?bbox=80.01617431640626%2C22.179775161509696%2C82.09808349609376%2C23.684774166883756&amp;layer=mapnik&amp;marker=22.934365487783726%2C81.05712890625" style="border: 1px solid black"></iframe><br/><small><a href="https://www.openstreetmap.org/?mlat=22.934&amp;mlon=81.057#map=9/22.934/81.057">View Larger Map</a></small>
+        </div>
+        
+        <div class="card p-3"> 
+          <h5 class="mb-2">Send a quick message</h5>
+          <form id="quickContactAjax" class="contact-form">
+  <input type="hidden" name="access_key" value="8bf5bd51-9972-443e-8a2a-876b0b4eb9d7">
+  <input type="text" name="name" id="qname" class="form-control mb-2" placeholder="Your name" required>
+  <input type="email" name="email" id="qemail" class="form-control mb-2" placeholder="Your email" required>
+  <textarea name="message" id="qmsg" class="form-control mb-2" rows="4" placeholder="Message..." required></textarea>
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary">Send</button>
+    <button type="button" id="copyBtn" class="btn btn-outline-secondary">Copy dev emails</button>
+  </div>
+  <div id="qres" class="mt-2 small"></div>
+</form>
+
+
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <h5>Developers</h5>
+
+        <div class="d-flex gap-3 mb-3 dev-card align-items-start">
+          <img src="https://via.placeholder.com/150" alt="Avatar" class="avatar">
+          <div>
+            <h6 class="mb-0">Ayush Mishra</h6>
+            <small class="text-muted">Developer</small>
+            <p class="mt-2 mb-1"><strong>Email:</strong> <a href="mailto:ayushmishra1110000@gmail.com">ayushmishra1110000@gmail.com</a></p>
+            <p class="mb-1"><strong>Phone:</strong> <a href="tel:+919628961465">+91 9628961465</a></p>
+            <div class="social">
+              <a href="https://github.com/Ayushmishra392" target="_blank" rel="noopener">GitHub</a>
+              <a href="#" rel="noopener">LinkedIn</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-3 mb-3 dev-card align-items-start">
+          <img src="https://via.placeholder.com/150" alt="Avatar" class="avatar">
+          <div>
+            <h6 class="mb-0">Sumit Tiwari</h6>
+            <small class="text-muted">Developer</small>
+            <p class="mt-2 mb-1"><strong>Email:</strong> <a href="mailto:tiwarisumitpbh563@gmail.com">tiwarisumitpbh563@gmail.com</a></p>
+            <p class="mb-1"><strong>Phone:</strong> <a href="tel:+919569833371">+91 9569833371</a></p>
+            <div class="social">
+              <a href="https://sumit-tiwari-01.netlify.app/" target="_blank" rel="noopener">Portfolio</a>
+              <a href="https://www.linkedin.com/in/sumit-tiwari-38b08228b/" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
+          </div>
+        </div>
+          <div class="d-flex gap-3 mb-3 dev-card align-items-start">
+          <img src="https://via.placeholder.com/150" alt="Avatar" class="avatar">
+          <div>
+            <h6 class="mb-0">Priyanshu Tiwari</h6>
+            <small class="text-muted">Developer</small>
+            <p class="mt-2 mb-1"><strong>Email:</strong> <a href="mailto:priyanshutiwariji28@gmail.com">priyanshutiwariji28@gmail.com</a></p>
+            <p class="mb-1"><strong>Phone:</strong> <a href="tel:+917024392712">+91 7024392712</a></p>
+            <div class="social">
+              <a href="https://github.com/priyanshu28-developer" target="_blank" rel="noopener">GitHub</a>
+              <a href="https://www.linkedin.com/in/priyanshu-tiwari-7987652b5/" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-3">
+          <h6 class="mb-2">Office Hours</h6>
+          <p class="mb-1 small text-muted">Mon — Sun: 10:00 — 18:00</p>
+          <p class="mb-0 small text-muted">Response time: typically within 24–48 hours.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <footer class="mt-3 text-center text-muted small">© <span id="year"></span> Your Organization. Built by the dev team.</footer>
+  </div>
+
+  <script>
+/* --- Replace previous contact & copy scripts with this single block --- */
+
+(function(){
+  const API = "https://api.web3forms.com/submit";
+  const form = document.getElementById('quickContactAjax');
+  const resBox = document.getElementById('qres');
+  const copyBtn = document.getElementById('copyBtn');
+
+  if (!form) {
+    console.error('Form with id quickContactAjax not found.');
+    return;
+  }
+
+  // AJAX submit to Web3forms
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    resBox.innerText = '';
+
+    // basic client-side validation
+    const name = form.querySelector('[name="name"]').value.trim();
+    const email = form.querySelector('[name="email"]').value.trim();
+    const message = form.querySelector('[name="message"]').value.trim();
+    if (!name || !email || !message) {
+      resBox.innerText = 'Please fill all fields.';
+      return;
+    }
+
+    const fd = new FormData(form);
+    try {
+      const res = await fetch(API, { method: 'POST', body: fd });
+      if (res.ok) {
+        resBox.innerText = 'Thank you! Message sent.';
+        form.reset();
+      } else {
+        const txt = await res.text().catch(()=> '');
+        resBox.innerText = 'Server error: ' + res.status;
+        console.error('Server response:', res.status, txt);
+      }
+    } catch (err) {
+      resBox.innerText = 'Network/CORS error. Check console.';
+      console.error('Fetch error:', err);
+    }
+  });
+
+  // Robust copy-to-clipboard with fallback
+  function fallbackCopyTextToClipboard(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    // avoid visible flashing
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      const ok = document.execCommand('copy'); // old API
+      document.body.removeChild(ta);
+      return ok;
+    } catch (err) {
+      document.body.removeChild(ta);
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    // navigator.clipboard requires secure context (https or localhost)
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(()=>true).catch(()=>fallbackCopyTextToClipboard(text));
+    } else {
+      return Promise.resolve(fallbackCopyTextToClipboard(text));
+    }
+  }
+
+  copyBtn.addEventListener('click', function(){
+    // Use the actual developer emails shown on page
+    const emails = [
+      document.querySelector('a[href^="mailto:"][href*="ayushmishra1110000"]')?.href?.replace('mailto:','') || 'ayushmishra1110000@gmail.com',
+      document.querySelector('a[href^="mailto:"][href*="tiwarisumitpbh563"]')?.href?.replace('mailto:','') || 'tiwarisumitpbh563@gmail.com',
+      document.querySelector('a[href^="mailto:"][href*="priyanshutiwariji28"]')?.href?.replace('mailto:','') || 'priyanshutiwariji28@gmail.com'
+    ].filter(Boolean).join(', ');
+
+    copyBtn.disabled = true;
+    copyBtn.innerText = 'Copying...';
+
+    copyText(emails).then(success=>{
+      if (success) {
+        copyBtn.innerText = 'Copied';
+        setTimeout(()=> { copyBtn.innerText = 'Copy dev emails'; copyBtn.disabled = false; }, 1400);
+      } else {
+        copyBtn.innerText = 'Copy failed';
+        copyBtn.disabled = false;
+        setTimeout(()=> copyBtn.innerText = 'Copy dev emails', 1400);
+        alert('Copy failed — please select the emails and copy manually.');
+      }
+    });
+  });
+
+})();
+</script>
+
+</body>
+</html>
